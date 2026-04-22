@@ -11,7 +11,7 @@ type MessageType = {
   date: Date | string;
 };
 
-export default function Chat() {
+export default function Chat({username}) {
   const [messages, setMessages] = useState<any[]>([]);
   const bottomRef = useRef<any>(null);
 
@@ -21,6 +21,7 @@ export default function Chat() {
         ...prev,
         {
           text: message.text,
+          username,
           isUser: message.senderId === socket.id,
           date: message.date,
         },
@@ -40,6 +41,7 @@ export default function Chat() {
     const message: MessageType = {
       text,
       senderId: socket.id,
+      username,
       date: new Date(),
     };
 
@@ -63,6 +65,7 @@ export default function Chat() {
             <Message
               key={i}
               message={msg.text}
+              userName={msg.username}
               isUser={msg.isUser}
               date={msg.date}
             />

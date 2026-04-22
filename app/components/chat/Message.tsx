@@ -1,7 +1,9 @@
 import { formattedDate } from "@/app/utils/functions";
 import { Avatar } from "../ui/Avatar";
 
-export function Message({ message, isUser, date }: any) {
+export function Message({ message, isUser, date, userName }: any) {
+  const firstLetter = String(userName).charAt(0).toUpperCase();
+  console.log(userName);
   return (
     <div
       className={`
@@ -16,7 +18,14 @@ export function Message({ message, isUser, date }: any) {
           ${isUser ? "flex-row-reverse" : ""}
         `}
       >
-        <Avatar name={isUser ? "User" : "Bot"} size="sm" />
+        <div className="flex flex-col items-end gap-1">
+          <Avatar name={isUser ? "User" : "Bot"} size="sm">
+            {firstLetter}
+          </Avatar>
+          <span className="text-xs text-[var(--color-text-light)]">
+            {userName}
+          </span>
+        </div>
 
         <div className="flex flex-col gap-1">
           <div
