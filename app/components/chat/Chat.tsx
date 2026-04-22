@@ -3,31 +3,47 @@
 import { useState, useRef, useEffect } from "react";
 import { Message } from "./Message";
 import { ChatInput } from "./ChatInput";
+import { socket } from "../../lib/socket";
+
+type MessageType = {
+  text: string;
+  senderId: string;
+  date: Date | string;
+};
 
 export default function Chat() {
-  const [messages, setMessages] = useState([
-    { text: "Olá! Como posso te ajudar?", isUser: false, date: Date.now() },
-  ]);
-
+  const [messages, setMessages] = useState<any[]>([]);
   const bottomRef = useRef<any>(null);
+
+  useEffect(() => {
+    socket.on("receive_message", (message: MessageType) => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          text: message.text,
+          isUser: message.senderId === socket.id,
+          date: message.date,
+        },
+      ]);
+    });
+
+    return () => {
+      socket.off("receive_message");
+    };
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   function handleSend(text: string) {
-    setMessages((prev) => [...prev, { text, isUser: true, date: Date.now() }]);
+    const message: MessageType = {
+      text,
+      senderId: socket.id,
+      date: new Date(),
+    };
 
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          text: "Resposta automática simples.",
-          isUser: false,
-          date: Date.now(),
-        },
-      ]);
-    }, 800);
+    socket.emit("send_message", message);
   }
 
   return (

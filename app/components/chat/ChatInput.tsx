@@ -33,7 +33,11 @@ export function ChatInput({ onSend }: any) {
             />
           </div>
 
-          <Button onClick={handleSend} disabled={!text.trim()} size="md">
+          <Button
+            onClick={handleSend}
+            disabled={!text.trim()}
+            size="md"
+          >
             Enviar
           </Button>
         </div>
